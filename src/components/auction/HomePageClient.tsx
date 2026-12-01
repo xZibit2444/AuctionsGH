@@ -8,6 +8,7 @@ import { pinFirst, shuffled } from '@/lib/rotation';
 import { createClient } from '@/lib/supabase/client';
 import AuctionGrid from '@/components/auction/AuctionGrid';
 import HomeHero from '@/components/auction/HomeHero';
+import SnowFall from '@/components/auction/SnowFall';
 import HomeHeader from '@/components/layout/HomeHeader';
 import CategoryBar from '@/components/layout/CategoryBar';
 
@@ -74,6 +75,7 @@ export default function HomePageClient({ initialAuctions }: { initialAuctions?: 
 
     return (
         <div className="min-h-screen bg-[#F5F4F0]">
+            <SnowFall />
             <HomeHeader search={search} setSearch={setSearch} hideLogo />
 
             <HomeHero
