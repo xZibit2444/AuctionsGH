@@ -13,20 +13,14 @@ export const dynamic = 'force-dynamic';
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://auctionsgh.com').replace(/\/+$/, '');
 const FROM = process.env.NEWSLETTER_FROM || 'Jason T at AuctionsGH <noreply@auctionsgh.com>';
-const IMG = 'https://bgzjkwwsjrdlsjvyosoa.supabase.co/storage/v1/object/public/auction-images/';
 
-// Content approved by the owner on 2026-11-09 (listing set and wording).
-const SUBJECT = 'New on AuctionsGH: cars, phones, Starlink and more';
-const INTRO = 'Cars have arrived on AuctionsGH: Honda, Acura, Kia and Hyundai, alongside phones, TVs, sneakers and furniture from sellers across Ghana. Here are six worth a look. Message the seller, agree a price, and collect or arrange delivery.';
+// December 2026 issue: owner approved the wording and the all-accounts audience in chat on 2026-12-01.
+const SUBJECT = 'December on AuctionsGH: more listings than ever, for every budget';
+const INTRO = 'This December there are more listings on AuctionsGH than ever before, with something for every budget. From phones under GH₵1,500 to the latest iPhones, laptops, TVs and cars, sellers across Ghana have new items up every day. Message the seller, agree a price, and inspect before you pay. Browse everything at auctionsgh.com/listings.';
 const UTM_CAMPAIGN = 'listings_newsletter';
-const LISTINGS: NewsletterListing[] = [
-    { title: '2021 Acura RDX A-Spec', detail: 'Greater Accra', price: '₵288,000', url: `${SITE}/auctions/95803ca0-e6c3-4c10-b7d9-7587edaa8839`, image: `${IMG}fd42e50f-26b3-48a8-8be3-35ec78ba08e6/95803ca0-e6c3-4c10-b7d9-7587edaa8839/1793886121221-x5kr4j.jpg` },
-    { title: '2017 Honda Accord Limited', detail: 'Greater Accra', price: '₵145,000', url: `${SITE}/auctions/e56cffea-bcc0-47b0-9fb5-bf4ec0394a0d`, image: `${IMG}fd42e50f-26b3-48a8-8be3-35ec78ba08e6/e56cffea-bcc0-47b0-9fb5-bf4ec0394a0d/1793882814333-d4f4kt.jpg` },
-    { title: '2013 Kia Morning', detail: 'Greater Accra', price: '₵62,000', url: `${SITE}/auctions/6186a130-1835-4750-b0c0-370a348f652d`, image: `${IMG}fd42e50f-26b3-48a8-8be3-35ec78ba08e6/6186a130-1835-4750-b0c0-370a348f652d/1793886216161-ik0tod.jpg` },
-    { title: 'Apple iPhone 17 Pro Max 256GB', detail: 'Brand New · Greater Accra', price: '₵10,200', url: `${SITE}/auctions/6a554b22-34b4-4d60-9c61-ae984f972c8e`, image: `${IMG}fd42e50f-26b3-48a8-8be3-35ec78ba08e6/6a554b22-34b4-4d60-9c61-ae984f972c8e/1793806052918-g9zt2s.jpg` },
-    { title: 'Starlink Mini Kit', detail: 'Brand New · Greater Accra', price: '₵2,999', url: `${SITE}/auctions/04be0e86-5f2c-49a1-8ab8-6a6db939d716`, image: `${IMG}fd42e50f-26b3-48a8-8be3-35ec78ba08e6/04be0e86-5f2c-49a1-8ab8-6a6db939d716/1793524321658-w3a9cj.jpg` },
-    { title: 'Hisense A4 Series 43-inch Smart TV', detail: 'Greater Accra', price: '₵2,550', url: `${SITE}/auctions/9bca43db-cf02-4835-a02d-f5e5e563c7b5`, image: `${IMG}fd42e50f-26b3-48a8-8be3-35ec78ba08e6/9bca43db-cf02-4835-a02d-f5e5e563c7b5/1794212842302-xugkcf.jpg` },
-];
+const LISTINGS: NewsletterListing[] = [];
+// Accounts that clicked unsubscribe on an earlier issue stay excluded even though this issue goes to all accounts.
+const EXCLUDED_EMAILS = new Set(['tiekujason+auctionsgh@gmail.com']);
 
 type Recipient = { id: string; email: string; firstName: string };
 
@@ -52,8 +46,8 @@ async function loadRecipients(): Promise<Recipient[]> {
     for (const u of users) {
         const p = byId.get(u.id);
         if (!p || p.is_banned) continue;
-        // Only an explicit saved promotions=true is included; false, missing or null are excluded.
-        if (p.notification_preferences?.promotions !== true) continue;
+        // December issue goes to every confirmed, non-banned account, except people who unsubscribed earlier.
+        if (EXCLUDED_EMAILS.has(u.email.toLowerCase())) continue;
         out.push({ id: u.id, email: u.email, firstName: greetingName(p.full_name, u.email) });
     }
     return out;

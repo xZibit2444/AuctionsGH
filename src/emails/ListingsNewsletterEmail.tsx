@@ -69,7 +69,7 @@ export default function ListingsNewsletterEmail({ firstName, dateLabel, intro, l
                         AuctionsGH
                     </Text>
                     <Section style={footer}>
-                        <Text style={footerText}>You are receiving this because promotional emails are switched on for your AuctionsGH account.</Text>
+                        <Text style={footerText}>You are receiving this because you have an AuctionsGH account.</Text>
                         <Text style={footerText}>{postalAddress}</Text>
                         <Text style={footerText}>
                             <Link href={unsubscribeUrl} style={footerLink}>Unsubscribe</Link>
