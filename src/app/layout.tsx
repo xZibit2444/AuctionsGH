@@ -11,6 +11,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import SignupTracker from '@/components/analytics/SignupTracker';
 import PhoneRequiredGate from '@/components/auth/PhoneRequiredGate';
 import ProfileSetupGate from '@/components/auth/ProfileSetupGate';
+import SantaSleigh from '@/components/layout/SantaSleigh';
 import Script from 'next/script';
 
 // All pages use Supabase at runtime â prevent static prerender at build time
@@ -75,6 +76,7 @@ export default function RootLayout({
           <SignupTracker />
           <PhoneRequiredGate />
           <ProfileSetupGate />
+          <SantaSleigh />
           <ConditionalNav />
           <MainContent>
             <FloatingChatToast />
