@@ -172,6 +172,17 @@ async function sendExpoPushIfTokens(
             type: notification.type,
             auction_id: notification.auction_id ?? undefined,
             order_id: notification.order_id ?? undefined,
+            offer_buyer_id: notification.offer_buyer_id ?? undefined,
+            // Path the app should open: message pushes go to the chat, not the listing.
+            url: notification.order_id
+                ? `/orders/${notification.order_id}`
+                : notification.auction_id && notification.type === 'new_message'
+                    ? (notification.offer_buyer_id
+                        ? `/chat/${notification.auction_id}?buyer=${notification.offer_buyer_id}`
+                        : `/chat/${notification.auction_id}`)
+                    : notification.auction_id
+                        ? `/auctions/${notification.auction_id}`
+                        : undefined,
         },
         sound: 'default' as const,
     }));
