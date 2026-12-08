@@ -14,6 +14,7 @@ interface Notification {
     body: string | null;
     auction_id: string | null;
     order_id: string | null;
+    offer_buyer_id?: string | null;
     is_read: boolean;
     created_at: string;
 }
@@ -192,6 +193,8 @@ export default function NotificationBell() {
                                     ? `/orders/${n.order_id}`
                                     : n.auction_id && (n.type === 'new_offer' || n.title === 'New Offer on Your Listing')
                                     ? `/auctions/${n.auction_id}#offer-panel`
+                                    : n.auction_id && n.type === 'new_message'
+                                    ? (n.offer_buyer_id ? `/chat/${n.auction_id}?buyer=${n.offer_buyer_id}` : `/chat/${n.auction_id}`)
                                     : n.auction_id
                                     ? `/auctions/${n.auction_id}`
                                     : n.title.startsWith('New support request')
