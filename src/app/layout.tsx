@@ -32,6 +32,7 @@ export const metadata: Metadata = {
     template: '%s | AuctionsGH',
   },
   description: 'Buy and sell phones, electronics, furniture, vehicles and more across Ghana. Browse listings, make offers or bid, and arrange payment and collection with the seller.',
+  manifest: '/manifest.webmanifest',
   authors: [{ name: 'AuctionsGH', url: SITE_URL }],
   creator: 'AuctionsGH',
   robots: {

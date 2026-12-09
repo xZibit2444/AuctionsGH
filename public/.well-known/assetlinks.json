@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.auctionsgh.app",
+      "sha256_cert_fingerprints": [
+        "23:7C:DF:CD:96:76:8D:D8:85:F4:C7:4D:64:FF:5D:86:51:AE:AC:37:1A:E8:54:A6:09:DE:CB:C4:26:96:12:26"
+      ]
+    }
+  }
+]
