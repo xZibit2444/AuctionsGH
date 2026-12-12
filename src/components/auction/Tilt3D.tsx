@@ -63,9 +63,13 @@ export default function Tilt3D({
                 current.y = target.y;
             }
 
+            // Scale only while tilted, so the resting card is exactly its normal size.
+            const lift = Math.min(1, Math.hypot(current.x, current.y));
+            const cardScale = 1 + (scale - 1) * lift;
+
             card.style.transform =
                 `perspective(900px) rotateX(${(-current.y * maxTilt).toFixed(3)}deg) ` +
-                `rotateY(${(current.x * maxTilt).toFixed(3)}deg) scale(${scale})`;
+                `rotateY(${(current.x * maxTilt).toFixed(3)}deg) scale(${cardScale.toFixed(4)})`;
             card.style.setProperty('--tilt-shift-x', `${(-current.x * 9).toFixed(2)}px`);
             card.style.setProperty('--tilt-shift-y', `${(-current.y * 7).toFixed(2)}px`);
 
