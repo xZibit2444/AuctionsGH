@@ -145,6 +145,26 @@ html.dark textarea {
   animation-fill-mode: forwards;
 }
 
+/* 3D tilt card: pointer-following tilt on the hero photo fan. Transform and
+   box-shadow only, so nothing reflows; the tilt is switched off in JS for
+   touch and reduced-motion users. */
+.tilt-3d {
+  --tilt-shift-x: 0px;
+  --tilt-shift-y: 0px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.tilt-3d img {
+  box-shadow: var(--tilt-shift-x) calc(20px + var(--tilt-shift-y)) 34px -12px rgba(0, 0, 0, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt-3d {
+    will-change: auto;
+  }
+}
+
 /* Profile cover default: brand yellow/black diagonal */
 .cover-split {
   background:

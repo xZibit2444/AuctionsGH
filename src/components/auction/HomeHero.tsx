@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Auction } from '@/types/auction';
 import { isPermanentListing } from '@/lib/listings';
+import Tilt3D from '@/components/auction/Tilt3D';
 
 interface HomeHeroProps {
     auctions: (Auction & { auction_images?: { url: string; position: number | null }[] })[];
@@ -186,6 +187,7 @@ export default function HomeHero({ auctions, loading, liveCount, categoryCount }
     const [index, setIndex] = useState(0);
     const [paused, setPaused] = useState(false);
     const [reducedMotion, setReducedMotion] = useState(false);
+    const heroRef = useRef<HTMLElement | null>(null);
 
     useEffect(() => {
         if (typeof window.matchMedia !== 'function') return;
@@ -208,6 +210,7 @@ export default function HomeHero({ auctions, loading, liveCount, categoryCount }
 
     return (
         <section
+            ref={heroRef}
             className="relative overflow-hidden bg-[#12100C]"
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
@@ -256,18 +259,14 @@ export default function HomeHero({ auctions, loading, liveCount, categoryCount }
                         </div>
 
                         {slide.photos.length > 0 && (
-                            i === 0 ? (
-                                <div
-                                    className="relative h-[140px] w-[190px] shrink-0 sm:h-[280px] sm:w-[340px]"
-                                    aria-hidden="true"
-                                >
-                                    <FanImages photos={slide.photos} />
-                                </div>
-                            ) : (
-                                <div className="relative h-[140px] w-[190px] shrink-0 sm:h-[280px] sm:w-[340px]">
-                                    <FanImages photos={slide.photos} />
-                                </div>
-                            )
+                            <Tilt3D
+                                className="relative h-[140px] w-[190px] shrink-0 sm:h-[280px] sm:w-[340px]"
+                                ariaHidden={i === 0}
+                                track={heroRef}
+                                disabled={i !== index || reducedMotion}
+                            >
+                                <FanImages photos={slide.photos} />
+                            </Tilt3D>
                         )}
                     </div>
                 ))}
