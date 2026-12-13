@@ -165,6 +165,46 @@ html.dark textarea {
   }
 }
 
+/* Listing grid: hovering a card lifts it toward the viewer while the rest of
+   the grid settles back, so the row reads as a deck with weight. Transform and
+   box-shadow only, so nothing reflows and the pointer never slips off the card
+   it is over; off entirely for touch and reduced-motion users. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card-stack > * {
+    position: relative;
+    transform-origin: 50% 50%;
+    transition: transform 240ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .card-stack > * > article {
+    transition: box-shadow 240ms ease-out;
+  }
+
+  /* The rest of the deck settles back while a card is being pointed at. */
+  .card-stack:hover > *:not(:hover) {
+    transform: translateY(2px) scale(0.984);
+  }
+
+  .card-stack > *:hover {
+    z-index: 3;
+    transform: translateY(-6px) scale(1.028);
+  }
+
+  .card-stack > *:hover > article,
+  .card-stack > *:has(a:focus-visible) > article {
+    box-shadow:
+      0 18px 34px -16px rgba(18, 16, 12, 0.34),
+      0 5px 12px -7px rgba(18, 16, 12, 0.18);
+  }
+
+  /* Keyboard: the focused card takes the same lift, so tabbing reads the same
+     as pointing. */
+  .card-stack > *:has(a:focus-visible) {
+    z-index: 3;
+    transform: translateY(-4px) scale(1.015);
+  }
+}
+
 /* Profile cover default: brand yellow/black diagonal */
 .cover-split {
   background:

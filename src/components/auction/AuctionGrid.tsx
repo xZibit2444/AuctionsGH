@@ -36,7 +36,7 @@ export default function AuctionGrid({ auctions, loading, emptyNoun = 'auctions' 
     }
 
     return (
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3">
+        <div className="card-stack grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3">
             {auctions.map((auction) => (
                 <div key={auction.id}>
                     <AuctionCard auction={auction} />
