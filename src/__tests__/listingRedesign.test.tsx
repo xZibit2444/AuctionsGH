@@ -129,6 +129,7 @@ function baseAuction(over: Record<string, unknown> = {}) {
         delivery_available: true,
         bid_count: 0,
         winner_id: null,
+        created_at: '2026-10-31T12:00:00Z',
         ends_at: PERMANENT_ENDS,
         allow_buy_now: true,
         auction_images: [
@@ -278,6 +279,22 @@ describe('AuctionDetail eligibility by status, type and role', () => {
 });
 
 // ---------- proxy wiring ----------
+describe('Listing date on the listing page', () => {
+    it('shows the day the listing was posted, day/month/year like the rest of the site', async () => {
+        fx.state.auction = baseAuction({ created_at: '2026-10-31T12:00:00Z' });
+        const el = await renderDetail();
+        expect(el.textContent).toContain('Listed');
+        expect(el.textContent).toContain('31/10/2026');
+    });
+
+    it('hides the row rather than showing an invalid date when the timestamp is missing', async () => {
+        fx.state.auction = baseAuction({ created_at: null });
+        const el = await renderDetail();
+        expect(el.textContent).not.toContain('Invalid');
+        expect(el.textContent).not.toContain('Listed');
+    });
+});
+
 describe('sticky-bar proxies reach the real OfferPanel controls', () => {
     it('Make an offer scrolls to #offer-panel and focuses #offer-amount-input', async () => {
         vi.useFakeTimers();

@@ -359,6 +359,14 @@ export default function AuctionDetail({ auctionId, initialAuction }: AuctionDeta
         </div>
     );
 
+    // When the seller posted the listing. created_at is set once on insert and
+    // edits don't rewrite it, so it answers "how long has this been up?".
+    const listedOn = (() => {
+        if (!auction.created_at) return null;
+        const posted = new Date(auction.created_at);
+        return Number.isNaN(posted.getTime()) ? null : posted.toLocaleDateString('en-GH');
+    })();
+
     const specFields = specFieldsForCategory(auction.brand);
     const facts: { label: string; value: string }[] = [
         { label: 'Category', value: auction.brand },
@@ -378,6 +386,7 @@ export default function AuctionDetail({ auctionId, initialAuction }: AuctionDeta
         ...(typeof auction.delivery_available === 'boolean'
             ? [{ label: 'Delivery', value: auction.delivery_available ? 'Available (arranged by the seller)' : 'Not available' }]
             : []),
+        ...(listedOn ? [{ label: 'Listed', value: listedOn }] : []),
     ];
 
     const factsRows = (
