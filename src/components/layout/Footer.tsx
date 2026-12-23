@@ -46,6 +46,7 @@ export default function Footer() {
                         <ul className="space-y-2.5 text-sm text-gray-500">
                             <li>Accra, Ghana</li>
                             <li>hello@auctionsgh.com</li>
+                            <li><a href="https://www.tiktok.com/@auctionsgh" target="_blank" rel="noopener noreferrer" className="hover:text-black transition-colors">TikTok</a></li>
                         </ul>
                     </div>
                 </div>

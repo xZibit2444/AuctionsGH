@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ClipboardList, Package, ShieldCheck, Truck, User, CheckCircle2, Circle } from 'lucide-react';
+import { Store, Package, ShieldCheck, Truck, User, CheckCircle2, Circle } from 'lucide-react';
 import AdminOrderSearch from '@/components/admin/AdminOrderSearch';
 import { createClient as createServerClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -194,11 +194,11 @@ export default async function AdminOrdersPage() {
                     News
                 </Link>
                 <Link
-                    href="/admin/applications"
+                    href="/admin/sellers"
                     className="inline-flex items-center gap-2 px-4 py-2 border border-gray-200 text-sm font-semibold text-gray-700 hover:border-black hover:text-black transition-colors"
                 >
-                    <ClipboardList className="h-4 w-4" />
-                    Seller Applications
+                    <Store className="h-4 w-4" />
+                    Sellers
                 </Link>
             </div>
 

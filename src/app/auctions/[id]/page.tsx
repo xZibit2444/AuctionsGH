@@ -49,12 +49,7 @@ export async function generateMetadata({ params }: AuctionPageProps): Promise<Me
         const title = auction.title || `${auction.brand} ${auction.model}`;
         const description = listingDescription(auction);
         const pageUrl = `${SITE_URL}/auctions/${id}`;
-        const photo = auction.auction_images
-            ?.slice()
-            .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))[0]?.url;
-        const hasPhoto = typeof photo === 'string' && /^https:\/\//.test(photo);
-        const imageUrl = hasPhoto ? photo : `${pageUrl}/opengraph-image`;
-        const imageDims = hasPhoto ? {} : { width: 1200, height: 630 };
+        const imageUrl = `${pageUrl}/opengraph-image`;
 
         return {
             title,
@@ -67,7 +62,7 @@ export async function generateMetadata({ params }: AuctionPageProps): Promise<Me
                 url: pageUrl,
                 type: 'website',
                 siteName: 'AuctionsGH',
-                images: [{ url: imageUrl, ...imageDims, alt: title }],
+                images: [{ url: imageUrl, width: 1200, height: 630, alt: title }],
             },
             twitter: {
                 card: 'summary_large_image',

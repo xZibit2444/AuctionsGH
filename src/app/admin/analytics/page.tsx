@@ -47,7 +47,7 @@ export default async function AdminAnalyticsPage({ searchParams }: Props) {
         <div className="flex flex-wrap gap-3 my-5 text-sm font-bold">
             <Link href="/dashboard" className="underline">Dashboard</Link>
             <Link href="/admin/orders" className="underline">Past order records</Link>
-            <Link href="/admin/applications" className="underline">Seller applications</Link>
+            <Link href="/admin/sellers" className="underline">Sellers</Link>
         </div>
         <form className="flex flex-wrap items-end gap-4 rounded-2xl bg-white border border-gray-200 p-5 mb-6">
             <label className="text-xs font-bold text-gray-600">Start (GMT)<input aria-label="Start date" type="date" name="start" defaultValue={start} className="block mt-2 rounded-lg border border-gray-200 p-2 text-black" /></label>

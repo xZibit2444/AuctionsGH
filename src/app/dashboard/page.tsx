@@ -8,11 +8,11 @@ import SellerStats from '@/components/dashboard/SellerStats';
 import ListingTable from '@/components/dashboard/ListingTable';
 import BuyerStats from '@/components/dashboard/BuyerStats';
 import Link from 'next/link';
-import { Settings, Plus, ChevronRight, Store, ClipboardList, Package, BarChart3, Ban, Gavel, Newspaper, Mail, LifeBuoy } from 'lucide-react';
+import { Settings, Plus, ChevronRight, Store, Package, BarChart3, Ban, Gavel, Newspaper, Mail, LifeBuoy } from 'lucide-react';
 
 const adminShortcuts = [
     { href: '/admin/analytics', title: 'Analytics', sub: 'Listings, bidding, offers, and chat activity.', icon: BarChart3 },
-    { href: '/admin/applications', title: 'Seller Applications', sub: 'Review and approve pending seller applications.', icon: ClipboardList },
+    { href: '/admin/sellers', title: 'Sellers', sub: 'Everyone who has listed, with live counts and contact details.', icon: Store },
     { href: '/admin/orders', title: 'Order Monitor', sub: 'Past orders and their recorded outcomes (history only).', icon: Package },
     { href: '/admin/users', title: 'User Moderation', sub: 'Permanently ban abusive or fraudulent accounts.', icon: Ban },
     { href: '/admin/auctions', title: 'Auction Management', sub: 'Edit, unpublish, force-end, or extend any listing.', icon: Gavel },

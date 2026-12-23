@@ -30,7 +30,8 @@ export default function ConditionalFooter() {
             <span className="flex items-center gap-1">
                 <Link href="/faq" className="hover:text-black">FAQ</Link> &middot;{' '}
                 <Link href="/safety" className="hover:text-black">Safety Tips</Link> &middot;{' '}
-                <Link href="/contact" className="hover:text-black">Contact</Link>
+                <Link href="/contact" className="hover:text-black">Contact</Link> &middot;{' '}
+                <a href="https://www.tiktok.com/@auctionsgh" target="_blank" rel="noopener noreferrer" className="hover:text-black">TikTok</a>
             </span>
         </footer>
     );
