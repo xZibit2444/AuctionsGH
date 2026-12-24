@@ -18,7 +18,12 @@ export type CreateListingPayload = {
     form: unknown; // validated here with createAuctionSchema
     specs: { storage: string; battery: string; sim: string; lock: string; faults: string; year?: string; mileage?: string; transmission?: string; fuel?: string };
     isPermanent: boolean;
+    // Chosen by the form before the first submit and reused on every retry, so a
+    // submit whose response was lost cannot create a second listing.
+    listingId?: string;
 };
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function numOrNull(raw: string): number | null {
     if (raw === '') return null;
@@ -30,7 +35,7 @@ function numOrNull(raw: string): number | null {
 // by calling Supabase directly from the browser.
 export async function createListingAction(
     payload: CreateListingPayload
-): Promise<{ success: boolean; error?: string; auctionId?: string }> {
+}): Promise<{ success: boolean; error?: string; auctionId?: string; recovered?: boolean }> {
     const supabase = await createServerClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { success: false, error: 'Not authenticated' };
@@ -63,39 +68,59 @@ export async function createListingAction(
         endsAt = new Date(Date.now() + totalHours * 60 * 60 * 1000).toISOString();
     }
 
+    const listingFields = {
+        seller_id: user.id,
+        title: formData.title,
+        description: formData.description || null,
+        brand: formData.brand,
+        model: formData.model,
+        storage_gb: specFields.storage ? (formData.storage_gb || numOrNull(specs.storage)) : null,
+        battery_health: specFields.battery ? numOrNull(specs.battery) : null,
+        sim_type: specFields.sim ? specs.sim || null : null,
+        network_lock: specFields.lock ? specs.lock || null : null,
+        faults: (specs.faults ?? '').trim() || null,
+        vehicle_year: vehicle.data.vehicle_year ?? null,
+        vehicle_mileage_km: vehicle.data.vehicle_mileage_km ?? null,
+        vehicle_transmission: vehicle.data.vehicle_transmission ?? null,
+        vehicle_fuel: vehicle.data.vehicle_fuel ?? null,
+        condition: formData.condition,
+        starting_price: formData.price_on_request ? 0 : formData.starting_price,
+        current_price: formData.price_on_request ? 0 : formData.starting_price,
+        price_on_request: formData.price_on_request ?? false,
+        min_increment: formData.min_increment,
+        ends_at: endsAt,
+        listing_city: formData.listing_city,
+        meetup_area: formData.meetup_area,
+        delivery_available: formData.delivery_available,
+        inspection_available: formData.inspection_available,
+        // Buy now is retired: every listing is enquiry/offer-only, so no
+        // listing may be recorded as directly purchasable.
+        allow_buy_now: false,
+    };
+
+    const admin = adminClient();
+    const requestedId = typeof payload.listingId === 'string' && UUID_RE.test(payload.listingId)
+        ? payload.listingId
+        : null;
+
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: auction, error: auctionError } = await (adminClient().from('auctions') as any)
-        .insert({
-            seller_id: user.id,
-            title: formData.title,
-            description: formData.description || null,
-            brand: formData.brand,
-            model: formData.model,
-            storage_gb: specFields.storage ? (formData.storage_gb || numOrNull(specs.storage)) : null,
-            battery_health: specFields.battery ? numOrNull(specs.battery) : null,
-            sim_type: specFields.sim ? specs.sim || null : null,
-            network_lock: specFields.lock ? specs.lock || null : null,
-            faults: (specs.faults ?? '').trim() || null,
-            vehicle_year: vehicle.data.vehicle_year ?? null,
-            vehicle_mileage_km: vehicle.data.vehicle_mileage_km ?? null,
-            vehicle_transmission: vehicle.data.vehicle_transmission ?? null,
-            vehicle_fuel: vehicle.data.vehicle_fuel ?? null,
-            condition: formData.condition,
-            starting_price: formData.price_on_request ? 0 : formData.starting_price,
-            current_price: formData.price_on_request ? 0 : formData.starting_price,
-            price_on_request: formData.price_on_request ?? false,
-            min_increment: formData.min_increment,
-            ends_at: endsAt,
-            listing_city: formData.listing_city,
-            meetup_area: formData.meetup_area,
-            delivery_available: formData.delivery_available,
-            inspection_available: formData.inspection_available,
-            // Buy now is retired: every listing is enquiry/offer-only, so no
-            // listing may be recorded as directly purchasable.
-            allow_buy_now: false,
-        })
+    const { data: auction, error: auctionError } = await (admin.from('auctions') as any)
+        .insert(requestedId ? { id: requestedId, ...listingFields } : listingFields)
         .select()
         .single();
+
+    if (auctionError && requestedId && auctionError.code === '23505') {
+        // This submit is a retry: the first attempt created the listing but the
+        // browser never saw the answer. Finish that listing instead of duplicating it.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const { data: existing } = await (admin.from('auctions') as any)
+            .update(listingFields)
+            .eq('id', requestedId)
+            .eq('seller_id', user.id)
+            .select()
+            .single();
+        if (existing) return { success: true, auctionId: existing.id, recovered: true };
+    }
 
     if (auctionError || !auction) {
         return { success: false, error: auctionError?.message ?? 'Failed to create auction' };
@@ -106,7 +131,7 @@ export async function createListingAction(
     const winnerNote = (formData.winner_note ?? '').trim();
     if (winnerNote) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { error: noteError } = await (adminClient().from('auction_winner_notes') as any).insert({
+        const { error: noteError } = await (admin.from('auction_winner_notes') as any).insert({
             auction_id: auctionId,
             seller_id: user.id,
             note: winnerNote,

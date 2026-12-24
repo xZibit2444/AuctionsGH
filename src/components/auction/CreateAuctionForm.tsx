@@ -31,6 +31,22 @@ import { isPermanentListing } from '@/lib/listings';
 
 const STEPS = ['Item Details', 'Photos', 'Pricing'];
 
+// How long the form waits for the server before it tells the seller something went wrong.
+const SUBMIT_TIMEOUT_MS = 60000;
+
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+    return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+}
+
+function newRequestId(): string {
+    const c = typeof crypto !== 'undefined' ? crypto : undefined;
+    if (c && typeof c.randomUUID === 'function') return c.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (ch) => {
+        const r = (Math.random() * 16) | 0;
+        return (ch === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+    });
+}
+
 function FieldLabel({ children, optional }: { children: React.ReactNode; optional?: boolean }) {
     return (
         <label className="block text-[11px] font-black text-black uppercase tracking-widest mb-1.5">
@@ -119,6 +135,8 @@ export default function CreateAuctionForm({ copyFromId }: { copyFromId?: string 
     const [isPermanent, setIsPermanent] = useState(true);
     const [isCustomDuration, setIsCustomDuration] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    // Kept for the whole visit to this form so a retried submit finishes the same listing.
+    const submitTokenRef = useRef<string | null>(null);
     const videoInputRef = useRef<HTMLInputElement>(null);
     const [videoFile, setVideoFile] = useState<File | null>(null);
     const [videoPreview, setVideoPreview] = useState<string | null>(null);
@@ -318,16 +336,32 @@ export default function CreateAuctionForm({ copyFromId }: { copyFromId?: string 
             return;
         }
 
-        const result2 = await createListingAction({
-            form: formData,
-            specs,
-            isPermanent,
-        });
-        if (!result2.success || !result2.auctionId) {
-            if (result2.error === PHONE_REQUIRED_MESSAGE) {
+        const listingId = submitTokenRef.current ?? (submitTokenRef.current = newRequestId());
+
+        let result2: Awaited<ReturnType<typeof createListingAction>> | null = null;
+        try {
+            result2 = await withTimeout(
+                createListingAction({ form: formData, specs, isPermanent, listingId }),
+                SUBMIT_TIMEOUT_MS
+            );
+        } catch {
+            // A dropped or unanswered request used to leave the button on "Publishing…"
+            // with no message. Say what happened and let the seller retry.
+            setErrors({
+                submit: 'The site did not answer, so we could not confirm the listing. Press Publish again - it finishes the same listing instead of making a duplicate.',
+            });
+            setSubmitting(false);
+            return;
+        }
+        if (!result2 || !result2.success || !result2.auctionId) {
+            if (result2?.error === PHONE_REQUIRED_MESSAGE) {
                 router.push(`/complete-profile?next=${encodeURIComponent('/auctions/create')}`);
             }
-            setErrors({ submit: result2.error ?? 'Failed to create auction' });
+            setErrors({
+                submit: result2?.error === 'Not authenticated'
+                    ? 'Your sign-in has expired. Reload the page, sign in again, then press Publish - it finishes the same listing instead of making a duplicate.'
+                    : (result2?.error ?? 'Failed to create auction'),
+            });
             setSubmitting(false);
             return;
         }
@@ -344,9 +378,6 @@ export default function CreateAuctionForm({ copyFromId }: { copyFromId?: string 
             }
 
             // Upload all images in parallel with a 30-second timeout per image
-            const withTimeout = <T,>(p: Promise<T>, ms: number): Promise<T> =>
-                Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
-
             const uploadResults = await Promise.all(
                 images.map((img, i) =>
                     withTimeout(uploadImage(img, user.id, auctionId), 30000)

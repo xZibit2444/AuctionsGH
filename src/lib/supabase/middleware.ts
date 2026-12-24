@@ -19,6 +19,14 @@ export async function updateSession(request: NextRequest) {
         return supabaseResponse;
     }
 
+    // Page loads only. A server action (form submit) posts to the page URL, and a
+    // redirect or thrown error here replaces the action's response with HTML, which
+    // the browser reports as "An unexpected response was received from the server".
+    // Server actions and API routes check the user themselves.
+    if (request.method !== 'GET') {
+        return supabaseResponse;
+    }
+
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -73,7 +81,9 @@ export async function updateSession(request: NextRequest) {
         .maybeSingle();
 
     if (profileError && !isMissingBanColumnError(profileError)) {
-        throw profileError;
+        // Fail open. A transient database or token error must not break the page:
+        // the page and every write path check the account themselves.
+        console.error('Ban check skipped:', profileError.message);
     }
 
     if (profile?.is_banned) {

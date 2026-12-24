@@ -1,20 +1,39 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const db: { inserted: any; notes: any[]; failInsert: boolean } = { inserted: null, notes: [], failInsert: false };
+const db: {
+    inserted: any; updated: any; notes: any[]; failInsert: boolean; duplicate: boolean; existing: any;
+} = { inserted: null, updated: null, notes: [], failInsert: false, duplicate: false, existing: null };
 let currentUser: { id: string } | null = null;
 let mayWrite = true;
 
 vi.mock('@supabase/supabase-js', () => ({
     createClient: () => ({
-        from: (name: string) => ({
-            insert: (row: any) => ({
-                select: () => ({
-                    single: async () => db.failInsert
-                        ? { data: null, error: { message: 'db down' } }
-                        : { data: { id: 'a1', ...(db.inserted = row) }, error: null },
-                }),
-            }),
-        }),
+        from: (name: string) => {
+            if (name === 'auction_winner_notes') {
+                return { insert: async (row: any) => { db.notes.push(row); return { error: null }; } };
+            }
+            return {
+                insert: (row: any) => {
+                    db.inserted = row;
+                    return {
+                        select: () => ({
+                            single: async () => {
+                                if (db.duplicate) {
+                                    return { data: null, error: { code: '23505', message: 'duplicate key value violates unique constraint "auctions_pkey"' } };
+                                }
+                                if (db.failInsert) return { data: null, error: { message: 'db down' } };
+                                return { data: { id: row.id ?? 'a1', ...row }, error: null };
+                            },
+                        }),
+                    };
+                },
+                update: (row: any) => {
+                    db.updated = row;
+                    const eq2 = { select: () => ({ single: async () => ({ data: db.existing, error: null }) }) };
+                    return { eq: () => ({ eq: () => eq2 }) };
+                },
+            };
+        },
     }),
 }));
 vi.mock('@/lib/supabase/server', () => ({
@@ -42,7 +61,11 @@ const baseForm = {
 };
 const specs = { storage: '', battery: '', sim: '', lock: '', faults: '' };
 
-beforeEach(() => { db.inserted = null; db.notes = []; db.failInsert = false; currentUser = { id: 'u1' }; mayWrite = true; });
+beforeEach(() => {
+    db.inserted = null; db.updated = null; db.notes = [];
+    db.failInsert = false; db.duplicate = false; db.existing = null;
+    currentUser = { id: 'u1' }; mayWrite = true;
+});
 
 describe('createListingAction', () => {
     it('rejects when the account has no phone number, before any insert', async () => {
@@ -106,5 +129,33 @@ describe('createListingAction', () => {
         db.failInsert = true;
         const r = await createListingAction({ form: baseForm, specs, isPermanent: true });
         expect(r).toEqual({ success: false, error: 'db down' });
+    });
+    it('creates the listing under the id the form chose, so a retry cannot duplicate it', async () => {
+        const listingId = '3f1c9a2e-0b7d-4c58-9a11-5d6e7f8a9b0c';
+        const r = await createListingAction({ form: baseForm, specs, isPermanent: true, listingId });
+        expect(r).toEqual({ success: true, auctionId: listingId });
+        expect(db.inserted.id).toBe(listingId);
+    });
+    it('ignores a listing id that is not a uuid', async () => {
+        const r = await createListingAction({ form: baseForm, specs, isPermanent: true, listingId: 'not-a-uuid' });
+        expect(r.success).toBe(true);
+        expect(db.inserted.id).toBeUndefined();
+    });
+    it('finishes the listing a lost response left behind instead of duplicating it', async () => {
+        const listingId = '3f1c9a2e-0b7d-4c58-9a11-5d6e7f8a9b0c';
+        db.duplicate = true;
+        db.existing = { id: listingId };
+        const r = await createListingAction({ form: baseForm, specs, isPermanent: true, listingId });
+        expect(r).toEqual({ success: true, auctionId: listingId, recovered: true });
+        expect(db.updated).toMatchObject({ seller_id: 'u1', title: 'Apple iPhone 13 Pro Max' });
+    });
+    it('still reports a duplicate-key error when no listing of ours holds that id', async () => {
+        db.duplicate = true;
+        db.existing = null;
+        const r = await createListingAction({
+            form: baseForm, specs, isPermanent: true, listingId: '3f1c9a2e-0b7d-4c58-9a11-5d6e7f8a9b0c',
+        });
+        expect(r.success).toBe(false);
+        expect(r.error).toMatch(/duplicate key/);
     });
 });
