@@ -35,7 +35,7 @@ function numOrNull(raw: string): number | null {
 // by calling Supabase directly from the browser.
 export async function createListingAction(
     payload: CreateListingPayload
-}): Promise<{ success: boolean; error?: string; auctionId?: string; recovered?: boolean }> {
+): Promise<{ success: boolean; error?: string; auctionId?: string; recovered?: boolean }> {
     const supabase = await createServerClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { success: false, error: 'Not authenticated' };
