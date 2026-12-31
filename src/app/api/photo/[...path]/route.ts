@@ -82,5 +82,7 @@ export async function GET(req: NextRequest) {
     const contentLength = upstream.headers.get('content-length');
     if (contentLength) headers.set('Content-Length', contentLength);
 
-    return new NextResponse(upstream.body, { status: 200, headers });
+    // The streamed body is passed straight through; the cast keeps the generic
+    // ReadableStream typing happy across TypeScript versions.
+    return new NextResponse(upstream.body as unknown as BodyInit, { status: 200, headers });
 }
