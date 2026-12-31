@@ -19,6 +19,7 @@ import ShareButton from '@/components/ui/ShareButton';
 import type { DeliveryStatus } from '@/types/delivery';
 import { formatOrderStatusLabel, getOrderSurfaceStatus, isCancelledOrderStatus, isCompletedOrderStatus, isTerminalOrderStatus } from '@/lib/orderStatus';
 import { getListingType } from '@/lib/listings';
+import Photo from '@/components/ui/Photo';
 
 interface OrderPageProps {
     params: Promise<{ id: string }>;
@@ -380,7 +381,7 @@ export default function OrderPage({ params }: OrderPageProps) {
                         <div className="flex gap-4">
                             <div className="w-20 h-20 bg-gray-100 rounded-xl shrink-0 overflow-hidden">
                                 {order.auction?.auction_images?.[0] && (
-                                    <img src={order.auction.auction_images[0].url} alt="" className="w-full h-full object-cover" />
+                                    <Photo src={order.auction.auction_images[0].url} alt="" className="w-full h-full object-cover" />
                                 )}
                             </div>
                             <div>
@@ -616,7 +617,7 @@ export default function OrderPage({ params }: OrderPageProps) {
                             >
                                 <div className="aspect-square bg-gray-100 overflow-hidden">
                                     {listing.auction_images?.[0] ? (
-                                        <img
+                                        <Photo
                                             src={listing.auction_images[0].url}
                                             alt={listing.title}
                                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"

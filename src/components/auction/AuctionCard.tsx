@@ -7,6 +7,7 @@ import { formatCurrency } from '@/lib/utils';
 import { CONDITION_LABELS } from '@/lib/constants';
 import { getListingType } from '@/lib/listings';
 import { MapPin, Package, Play } from 'lucide-react';
+import Photo from '@/components/ui/Photo';
 import type { Auction, SellerPreview } from '@/types/auction';
 
 interface AuctionCardProps {
@@ -45,7 +46,7 @@ export default function AuctionCard({ auction }: AuctionCardProps) {
                 {/* Photo */}
                 <div className="relative aspect-[4/3] bg-stone-100">
                     {thumbnail ? (
-                        <img
+                        <Photo
                             src={thumbnail.url}
                             alt={auction.title}
                             loading="lazy"
@@ -100,7 +101,7 @@ export default function AuctionCard({ auction }: AuctionCardProps) {
                     {sellerName && (
                         <p className="mt-2.5 flex items-center gap-1.5 border-t border-[#F1EEE9] pt-2.5 text-[12px] font-medium leading-[1.2] text-[#6E675E]">
                             {auction.profiles?.avatar_url ? (
-                                <img
+                                <Photo
                                     src={auction.profiles.avatar_url}
                                     alt=""
                                     loading="lazy"

@@ -12,6 +12,7 @@ import ReviewsList from '@/components/profile/ReviewsList';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isMissingProfileVisibilityColumnError } from '@/lib/supabase/profileGuards';
 import { formatCurrency, formatFirstNameLastInitial, timeAgo } from '@/lib/utils';
+import Photo from '@/components/ui/Photo';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://auctionsgh.com').replace(/\/+$/, '');
 
@@ -244,7 +245,7 @@ export default async function SellerProfilePage({ params }: SellerPageProps) {
                                         <Link key={auction.id} href={`/auctions/${auction.id}`} className="rounded-2xl border border-gray-200 bg-white overflow-hidden hover:border-gray-300 transition-colors">
                                             <div className="aspect-[4/3] bg-gray-100">
                                                 {preview ? (
-                                                    <img src={preview} alt="" className="w-full h-full object-cover" />
+                                                    <Photo src={preview} alt="" className="w-full h-full object-cover" />
                                                 ) : (
                                                     <div className="w-full h-full flex items-center justify-center text-gray-300">
                                                         <Package className="h-10 w-10" />

@@ -9,6 +9,7 @@ import { formatCurrency } from '@/lib/utils';
 import { getPrimaryDelivery } from '@/lib/delivery';
 import Avatar from '@/components/ui/Avatar';
 import ProfileCover from '@/components/profile/ProfileCover';
+import Photo from '@/components/ui/Photo';
 import CoverEditor from '@/components/profile/CoverEditor';
 import { ChevronRight, Package, ShieldCheck, ShoppingBag, Store } from 'lucide-react';
 
@@ -256,7 +257,7 @@ export default function ProfilePage() {
                             <div key={order.id} className="flex items-center gap-4 px-4 py-4 transition-colors hover:bg-gray-50 sm:px-5">
                                 <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-gray-100">
                                     {thumbnail ? (
-                                        <img src={thumbnail} alt="" className="h-full w-full object-cover" />
+                                        <Photo src={thumbnail} alt="" className="h-full w-full object-cover" />
                                     ) : (
                                         <div className="flex h-full w-full items-center justify-center">
                                             <Package className="h-5 w-5 text-gray-300" strokeWidth={1} />

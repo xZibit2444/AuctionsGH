@@ -15,6 +15,7 @@ import {
     adminReactivateAuction,
 } from '@/app/actions/adminAuctions';
 import { deleteAuctionAction } from '@/app/actions/deleteAuction';
+import Photo from '@/components/ui/Photo';
 import type { AdminAuctionRow } from '@/app/admin/auctions/page';
 
 const STATUS_FILTERS = ['all', 'active', 'sold', 'ended', 'cancelled', 'draft'] as const;
@@ -119,7 +120,7 @@ function AuctionRow({
                 <div className="flex items-start gap-3 min-w-0">
                     <div className="w-12 h-12 shrink-0 bg-gray-100 border border-gray-200 overflow-hidden">
                         {imageUrl
-                            ? <img src={imageUrl} alt="" className="w-full h-full object-cover" />
+                            ? <Photo src={imageUrl} alt="" className="w-full h-full object-cover" />
                             : <Package className="w-5 h-5 text-gray-300 m-auto mt-3.5" />
                         }
                     </div>

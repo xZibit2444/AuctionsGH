@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { parseCover } from '@/lib/cover';
+import Photo from '@/components/ui/Photo';
 
 const PRESET_CLASS = {
     split: 'cover-split',
@@ -16,7 +17,7 @@ export default function ProfileCover({ coverUrl, children }: { coverUrl?: string
         >
             {cover.kind === 'image' && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={cover.url} alt="" className="h-full w-full object-cover" />
+                <Photo src={cover.url} alt="" className="h-full w-full object-cover" />
             )}
             {children}
         </div>

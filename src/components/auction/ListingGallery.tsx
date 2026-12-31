@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
+import Photo from '@/components/ui/Photo';
 
 interface GalleryImage {
     id: string;
@@ -87,7 +88,7 @@ export default function ListingGallery({
                     {slides.map((slide, i) => (
                         <div key={slide.id} className="w-full shrink-0" style={{ scrollSnapAlign: 'center' }}>
                             {slide.kind === 'image' ? (
-                                <img
+                                <Photo
                                     src={slide.url}
                                     alt={title}
                                     loading={i === 0 ? 'eager' : 'lazy'}
@@ -149,7 +150,7 @@ export default function ListingGallery({
                                 }`}
                         >
                             {slide.kind === 'image' ? (
-                                <img src={slide.url} alt="" loading="lazy" className="w-full h-full object-cover" />
+                                <Photo src={slide.url} alt="" loading="lazy" className="w-full h-full object-cover" />
                             ) : (
                                 <span className="flex h-full w-full items-center justify-center bg-black text-amber-400">
                                     <Play className="h-5 w-5" />

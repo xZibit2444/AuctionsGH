@@ -11,6 +11,7 @@ import { parseCover, type CoverPreset } from '@/lib/cover';
 import { safeNextPath } from '@/lib/phone';
 import { validateSetupUsername } from '@/lib/profileSetup';
 import Avatar from '@/components/ui/Avatar';
+import Photo from '@/components/ui/Photo';
 
 // Swatch order tracks the approved setup mockup: yellow first, black second, split last.
 const SETUP_COVER_PRESETS: CoverPreset[] = ['yellow', 'black', 'split'];
@@ -193,7 +194,7 @@ export default function SetupProfileForm() {
                     <div className={`relative h-28 overflow-hidden rounded-2xl border border-gray-200 sm:h-32 ${cover.kind === 'preset' ? PRESET_SWATCH[cover.preset] : 'bg-gray-100'}`}>
                         {cover.kind === 'image' && (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={cover.url} alt="" className="h-full w-full object-cover" />
+                            <Photo src={cover.url} alt="" className="h-full w-full object-cover" />
                         )}
                         <input
                             ref={coverInputRef}

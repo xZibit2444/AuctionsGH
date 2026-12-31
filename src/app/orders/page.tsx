@@ -8,6 +8,7 @@ import { getPrimaryDelivery } from '@/lib/delivery';
 import { formatCurrency } from '@/lib/utils';
 import { formatOrderStatusLabel, getOrderSurfaceStatus, isTerminalOrderStatus } from '@/lib/orderStatus';
 import Link from 'next/link';
+import Photo from '@/components/ui/Photo';
 import { Package, MessageCircle, ChevronRight } from 'lucide-react';
 
 interface OrderRow {
@@ -142,7 +143,7 @@ export default function OrdersPage() {
                                 {/* Thumbnail */}
                                 <div className="h-12 w-12 sm:h-14 sm:w-14 bg-gray-100 rounded-xl shrink-0 overflow-hidden">
                                     {thumb ? (
-                                        <img src={thumb} alt="" className="h-full w-full object-cover" />
+                                        <Photo src={thumb} alt="" className="h-full w-full object-cover" />
                                     ) : (
                                         <div className="h-full w-full flex items-center justify-center">
                                             <Package className="h-5 w-5 text-gray-300" strokeWidth={1} />

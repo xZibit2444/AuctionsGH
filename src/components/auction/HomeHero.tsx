@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import type { Auction } from '@/types/auction';
 import { isPermanentListing } from '@/lib/listings';
 import Tilt3D from '@/components/auction/Tilt3D';
+import Photo from '@/components/ui/Photo';
 
 interface HomeHeroProps {
     auctions: (Auction & { auction_images?: { url: string; position: number | null }[] })[];
@@ -54,7 +55,7 @@ function FanImages({ photos, eagerIndex = 1 }: { photos: string[]; eagerIndex?: 
     return (
         <>
             {photos.map((url, i) => (
-                <img
+                <Photo
                     key={url}
                     src={url}
                     alt=""

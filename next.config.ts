@@ -33,8 +33,10 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
-        // Prevent browsers from caching HTML pages — ensures fresh data on every visit
-        source: '/((?!_next/static|_next/image|favicon\\.ico|.*\\.[a-zA-Z0-9]+$).*)',
+        // Prevent browsers from caching HTML pages — ensures fresh data on every visit.
+        // /api/photo is exempt: it sets its own one-year immutable cache so Vercel's CDN
+        // serves listing photos instead of Supabase.
+        source: '/((?!_next/static|_next/image|api/photo/|favicon\\.ico|.*\\.[a-zA-Z0-9]+$).*)',
         headers: [
           { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
           { key: 'Pragma', value: 'no-cache' },

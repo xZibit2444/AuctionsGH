@@ -8,6 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { formatCurrency, getUserDisplayLabel } from '@/lib/utils';
 import { ShieldCheck, Package, MessageCircle, CheckCircle2, ArrowLeft } from 'lucide-react';
 import Avatar from '@/components/ui/Avatar';
+import Photo from '@/components/ui/Photo';
 import OfferChatThread from '@/components/offer/OfferChatThread';
 
 interface ListingChatPageProps {
@@ -252,7 +253,7 @@ function ListingChatInner({ params }: ListingChatPageProps) {
                     <div className="flex gap-4">
                         <div className="w-20 h-20 bg-gray-100 rounded-xl shrink-0 overflow-hidden">
                             {listing.auction_images?.[0] ? (
-                                <img src={listing.auction_images[0].url} alt="" className="w-full h-full object-cover" />
+                                <Photo src={listing.auction_images[0].url} alt="" className="w-full h-full object-cover" />
                             ) : (
                                 <div className="w-full h-full flex items-center justify-center">
                                     <Package className="w-8 h-8 text-gray-300" />

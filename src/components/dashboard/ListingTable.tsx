@@ -17,6 +17,7 @@ import { setListingStatusAction, type ListingStatusChange } from '@/app/actions/
 import type { Auction } from '@/types/auction';
 import type { AuctionStatus } from '@/types/database';
 import { useRouter } from 'next/navigation';
+import Photo from '@/components/ui/Photo';
 
 const chip = 'inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full transition-colors';
 const chipNeutral = chip + ' bg-gray-100 text-black hover:bg-gray-200 disabled:opacity-50';
@@ -269,8 +270,7 @@ export default function ListingTable({
                                             const imgs = (auction as ListingAuction & { auction_images?: { url: string }[] }).auction_images;
                                             const imgUrl = Array.isArray(imgs) && imgs.length > 0 ? imgs[0]?.url : null;
                                             return imgUrl ? (
-                                                // eslint-disable-next-line @next/next/no-img-element
-                                                <img src={imgUrl} alt="" className="h-11 w-11 rounded-xl object-cover flex-shrink-0" />
+                                                <Photo src={imgUrl} alt="" className="h-11 w-11 rounded-xl object-cover flex-shrink-0" />
                                             ) : (
                                                 <div className="h-11 w-11 rounded-xl flex-shrink-0 flex items-center justify-center text-amber-300 font-black text-lg" style={{ background: 'linear-gradient(135deg,#1E1A14,#3A332A)' }}>
                                                     {(auction.title || '?').charAt(0).toUpperCase()}
